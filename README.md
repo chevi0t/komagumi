@@ -9,6 +9,7 @@
 ## 中身
 
 - `demos/novel.html` … 再生画面
+- `demos/balloons.html` … 共通の吹き出しの形の一覧（https://chevi0t.github.io/komagumi/demos/balloons.html）
 - `runtime/komagumi-runtime.js` … 再生部品
 - `projects/test01_brass_needle/compiled/main.json` … 演出データ
 - `projects/test01_brass_needle/img/` … 画像

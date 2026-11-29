@@ -458,7 +458,9 @@ class Run {
 
   _imageOrPlaceholder(parent, assetId, r) {
     const url = this.engine.assetUrl(assetId);
-    if (url) el("image", { href: url, x: r.x, y: r.y, width: r.w, height: r.h, preserveAspectRatio: "xMidYMid slice" }, parent);
+    // focus "top" (person shots): when the image is cut to fit the panel, keep the head instead of the middle
+    const top = this.engine.c.assets?.[assetId]?.focus === "top";
+    if (url) el("image", { href: url, x: r.x, y: r.y, width: r.w, height: r.h, preserveAspectRatio: top ? "xMidYMin slice" : "xMidYMid slice" }, parent);
     else {
       el("rect", { x: r.x, y: r.y, width: r.w, height: r.h, fill: `hsl(${hue(assetId)},32%,48%)` }, parent);
       const t = el("text", { x: r.x + 14, y: r.y + 38, "font-size": 26, fill: "#fff", opacity: 0.85 }, parent);
@@ -536,6 +538,8 @@ class Run {
     this._zSort(this.layers.balloon, g);
     const o = this._register(op, g, { base: { ...r } });
     this._enterTransition(o, op.transition ?? { type: "scale" }, dur);
+    // a sound word jolts the panels as it lands
+    if (dur > 0 && (op.style ?? "impact") === "impact") this._tween(1, () => {}, () => this._shake(0.45, 380), dur);
   }
 
   _showBalloon(op, dur, instant) {
@@ -611,16 +615,7 @@ class Run {
   _effect(op, dur) {
     const W = this.W, H = this.H;
     switch (op.type) {
-      case "shake": {
-        const amp = 40 * (op.intensity ?? 0.5);
-        let seed = 7;
-        const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
-        this._tween(dur, (k) => {
-          const a = amp * (1 - k);
-          this.stage.setAttribute("transform", k >= 1 ? "" : `translate(${rnd() * a} ${rnd() * a})`);
-        });
-        return;
-      }
+      case "shake": return this._shake(op.intensity ?? 0.5, dur);
       case "flash": {
         const r = el("rect", { width: W, height: H, fill: "#fff", opacity: 1 }, this.layers.overlay);
         this._tween(dur, (k) => r.setAttribute("opacity", 1 - k), () => r.remove());
@@ -651,6 +646,23 @@ class Run {
     }
   }
 
+  /**
+   * Shake the pictures, not the words: the background and each panel jolt on their own seeded random walk, balloons
+   * stay readable. CSS translate leaves each panel's own transform attribute alone.
+   */
+  _shake(intensity, dur) {
+    const amp = 40 * intensity;
+    const els = [this.layers.bg, ...this.layers.panel.children];
+    const walks = els.map((n, i) => {
+      let seed = 7 + i * 101;
+      return () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
+    });
+    this._tween(dur, (k) => {
+      const a = amp * (1 - k) ** 2;
+      els.forEach((n, i) => { n.style.translate = k >= 1 ? "" : `${(walks[i]() * a).toFixed(1)}px ${(walks[i]() * a).toFixed(1)}px`; });
+    });
+  }
+
   _sound(op) {
     this.audioCh ??= {};
     const cur = this.audioCh[op.channel];
@@ -676,13 +688,28 @@ class Run {
     const L = this.layers.choice;
     const w = this.W * 0.42, h = this.H * 0.085, gap = h * 0.35;
     const y0 = this.H / 2 - (this.choiceOpts.length * (h + gap) - gap) / 2;
+    const t0 = performance.now();
     this.choiceOpts.forEach((o, i) => {
-      const g = el("g", { "data-choice": i, style: "cursor:pointer" }, L);
+      const outer = el("g", { "data-choice": i, style: "cursor:pointer" }, L);
+      const g = el("g", { opacity: 0 }, outer);
       const y = y0 + i * (h + gap);
       el("rect", { x: (this.W - w) / 2, y, width: w, height: h, rx: h / 2, fill: "rgba(16,16,22,0.88)", stroke: "#f2f2f2", "stroke-width": 3 }, g);
       const t = el("text", { x: this.W / 2, y: y + h * 0.62, "text-anchor": "middle", "font-size": h * 0.42, fill: "#fff" }, g);
       t.textContent = interpolate(o.text, this.vars);
-      g.addEventListener("pointerdown", (e) => { e.stopPropagation(); this.choose(i); });
+      outer.addEventListener("pointerdown", (e) => { e.stopPropagation(); this.choose(i); });
+      // drift up into place, then bob gently, each option on its own rhythm
+      const phase = i * 1.7, delay = i * 140, cx = this.W / 2, cy = y + h / 2;
+      const frame = (now) => {
+        if (!g.isConnected) return;
+        const appear = Math.min(1, Math.max(0, (now - t0 - delay) / 600));
+        const q = 1 - (1 - appear) ** 3, s = (now - t0) / 1000;
+        const dy = (1 - q) * 28 + Math.sin(s * 1.6 + phase) * 6, dx = Math.sin(s * 0.9 + phase * 1.3) * 4;
+        const rot = Math.sin(s * 1.1 + phase) * 0.6;
+        g.setAttribute("opacity", q.toFixed(3));
+        g.setAttribute("transform", `translate(${dx.toFixed(2)} ${dy.toFixed(2)}) rotate(${rot.toFixed(3)} ${cx} ${cy})`);
+        requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
     });
   }
 

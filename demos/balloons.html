@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>吹き出しの形</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0e0e11; color: #eee; font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif; }
+  #screen { position: relative; width: min(100vw, calc((100vh - 52px) * 16 / 9)); aspect-ratio: 16 / 9; margin: 0 auto; background: #000; overflow: hidden; }
+  #komagumi { position: absolute; inset: 0; }
+  p { text-align: center; margin: 12px; font-size: 15px; color: #bbb; }
+</style>
+</head>
+<body>
+<div id="screen"><div id="komagumi"></div></div>
+<p>どの作品でも共通で使う吹き出しの形です。台本では style に名前を書きます。</p>
+<script type="module">
+import { Komagumi } from "../runtime/komagumi-runtime.js";
+const kg = await Komagumi.load("../samples/balloons.compiled.json", { root: document.getElementById("komagumi") });
+kg.play();
+</script>
+</body>
+</html>
