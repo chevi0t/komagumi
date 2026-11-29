@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Komagumi novel shell</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0e0e11; color: #eee; font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif; }
+  #screen { position: relative; width: min(100vw, calc((100vh - 52px) * 16 / 9)); aspect-ratio: 16 / 9; margin: 0 auto; background: #000; overflow: hidden; }
+  #komagumi { position: absolute; inset: 0; }
+  #title, #ending { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: radial-gradient(#2a2430, #0b0a0d); z-index: 5; }
+  #title h1 { font-size: clamp(22px, 4vw, 44px); margin: 0 0 18px; letter-spacing: .08em; }
+  #ending { display: none; }
+  .big { font-size: 18px; padding: 10px 36px; min-width: 220px; }
+  #bar { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; padding: 8px; }
+  button { background: #24262d; color: #eee; border: 1px solid #555; border-radius: 4px; padding: 5px 12px; cursor: pointer; font-size: 14px; }
+  button.on { background: #6b4c1e; border-color: #e0a44a; }
+  #backlog { position: absolute; inset: 0; z-index: 6; display: none; background: rgba(8,8,12,.92); overflow: auto; padding: 24px 32px; font-size: 16px; line-height: 1.8; }
+  #backlog b { color: #e0a44a; margin-right: .6em; }
+  #toast { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); background: rgba(0,0,0,.75); padding: 6px 14px; border-radius: 4px; font-size: 14px; display: none; z-index: 7; }
+</style>
+</head>
+<body>
+<div id="screen">
+  <div id="komagumi"></div>
+  <div id="title"><h1 id="titleText">Komagumi</h1><button class="big" id="start">はじめから</button><button class="big" id="load">つづきから</button></div>
+  <div id="ending"><h1>— END —</h1><button class="big" id="toTitle">タイトルへ</button></div>
+  <div id="backlog"></div>
+  <div id="toast"></div>
+</div>
+<div id="bar">
+  <button id="auto">オート</button><button id="fast">早送り</button><button id="log">バックログ</button>
+  <button id="save">セーブ</button><button id="load2">ロード</button><button id="title2">タイトル</button>
+</div>
+<script type="module">
+// A novel game is just one host of the Komagumi runtime: everything novel-specific (title, auto, fast-forward,
+// backlog, save/load) lives here and uses only the public host API.
+import { Komagumi } from "../runtime/komagumi-runtime.js";
+
+const $ = (id) => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const kg = await Komagumi.load(params.get("story") ?? "../projects/test01_brass_needle/compiled/main.json", { root: $("komagumi") });
+$("titleText").textContent = kg.c.meta.title;
+
+let run = null, auto = false, fast = false, backlog = [], memorySave = null;
+const toast = (m) => { const t = $("toast"); t.textContent = m; t.style.display = "block"; clearTimeout(toast.h); toast.h = setTimeout(() => (t.style.display = "none"), 1400); };
+const store = {
+  get() { try { return JSON.parse(localStorage.getItem("komagumi-novel-save")) ?? memorySave; } catch { return memorySave; } },
+  set(v) { memorySave = v; try { localStorage.setItem("komagumi-novel-save", JSON.stringify(v)); } catch {} },
+};
+
+function attach(r) {
+  run = r;
+  applyMode();
+  r.on("line", (l) => backlog.push(l));
+  r.on("finished", (res) => { if (run === r && !res.skipped) $("ending").style.display = "flex"; });
+  return r;
+}
+function applyMode() {
+  if (!run) return;
+  run.speed = fast ? 8 : 1;
+  run.setAdvance(auto || fast ? "auto" : "input");
+}
+function start(snapshot) {
+  $("title").style.display = "none";
+  $("ending").style.display = "none";
+  backlog = snapshot?.backlog ?? [];
+  attach(snapshot ? kg.restore(snapshot.run) : kg.play());
+}
+
+$("start").onclick = () => start();
+$("load").onclick = $("load2").onclick = () => { const s = store.get(); if (s) { run?.stop(); start(s); toast("ロードしました"); } else toast("セーブがありません"); };
+$("save").onclick = () => { if (run && !run.done) { store.set({ run: run.snapshot(), backlog }); toast("セーブしました"); } };
+$("auto").onclick = () => { auto = !auto; $("auto").classList.toggle("on", auto); applyMode(); };
+$("fast").onclick = () => { fast = !fast; $("fast").classList.toggle("on", fast); applyMode(); };
+$("log").onclick = () => {
+  const b = $("backlog");
+  if (b.style.display === "block") { b.style.display = "none"; run?.resume(); return; }
+  b.innerHTML = backlog.map((l) => `<div>${l.speakerName ? `<b>${l.speakerName}</b>` : ""}${l.text.replace(/</g, "&lt;")}</div>`).join("") || "まだ何もありません";
+  b.style.display = "block";
+  b.scrollTop = b.scrollHeight;
+  run?.pause();
+};
+$("backlog").onclick = () => $("log").onclick();
+$("title2").onclick = $("toTitle").onclick = () => { run?.stop(); run = null; $("ending").style.display = "none"; $("title").style.display = "flex"; };
+addEventListener("keydown", (e) => {
+  if (!run || run.done) return;
+  if (e.key === " " || e.key === "Enter") { e.preventDefault(); run.advance(); }
+  else if (/^[1-6]$/.test(e.key)) run.choose(Number(e.key) - 1);
+  else if (e.key === "b") $("log").onclick();
+});
+window.__demo = { get run() { return run; }, kg, start, get backlog() { return backlog; } };
+</script>
+</body>
+</html>
