@@ -11,13 +11,15 @@
 
 ## 中身
 
+- `index.html` … トップ（デモ、機能の紹介）
+- `guide.html` … 使い方
 - `demos/novel.html` … 再生画面
 - `demos/balloons.html` … 共通の吹き出しの形の一覧（https://chevi0t.github.io/komagumi/demos/balloons.html）
 - `runtime/komagumi-runtime.js` … 再生部品
 - `projects/<作品>/compiled/main.json` … 演出データ
 - `projects/<作品>/img/` … 画像
 
-制作用のツールは含みません。
+制作用のツール本体は含みません（紹介と使い方のページ、デモの再生に必要なものだけです）。
 
 ## 素材と権利
 

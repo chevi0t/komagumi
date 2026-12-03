@@ -1,18 +1,65 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Komagumi 作品</title>
-<style>
-  body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
-    background: radial-gradient(#2a2430, #0b0a0d); color: #eee; font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif; }
-  h1 { font-size: 22px; letter-spacing: .08em; margin: 0 0 10px; color: #bbb; }
-  a { display: block; min-width: 300px; text-align: center; padding: 14px 28px; border: 1px solid #555; border-radius: 6px;
-    background: #24262d; color: #eee; text-decoration: none; font-size: 18px; }
-  a:hover { border-color: #e0a44a; }
-  a small { display: block; font-size: 12px; color: #999; margin-top: 4px; }
-</style></head>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Komagumi</title>
+<meta name="description" content="小説を入れると、コマ・吹き出し・画像が画面に現れて動く演出と、その絵を自動で組み立てるツール Komagumi のデモと紹介。">
+<link rel="stylesheet" href="assets/site.css">
+</head>
 <body>
-<h1>Komagumi</h1>
-<a href="demos/novel.html">真鍮の針が止まるとき<small>サスペンス・時計工房の夜</small></a>
-<a href="demos/novel.html?story=..%2Fprojects%2Ftest02_rooftop%2Fcompiled%2Fmain.json">屋上のフェンス越し、君の嘘<small>学園・放課後の屋上</small></a>
-<a href="demos/balloons.html">吹き出しの形<small>どの作品でも使う吹き出しの一覧</small></a>
-</body></html>
+<header class="top"><div class="wrap">
+  <a class="logo" href="./">Komagumi</a>
+  <nav><a href="#demos">デモ</a><a href="#features">できること</a><a href="guide.html">使い方</a></nav>
+</div></header>
+
+<main class="wrap">
+  <div class="hero">
+    <h1>小説を、動く漫画の演出に。</h1>
+    <p>Komagumi は、物語のテキストから「コマ割り・吹き出し・画像が画面に現れて動く演出」と、その演出に使う絵を組み立てるツールです。登場人物の見た目をそろえたまま、場面ごとの絵を手元の PC で作れます。できた演出はブラウザで再生でき、ノベルゲームにも RPG などのイベント場面にも組み込めます。</p>
+    <a class="btn primary" href="#demos">デモを見る</a><a class="btn ghost" href="guide.html">使い方を読む</a>
+  </div>
+
+  <section id="demos">
+    <h2>デモ</h2>
+    <p class="lead">Komagumi で作った短編です。クリックか <kbd>Space</kbd> で進みます。オート、早送り、バックログ、セーブ・ロード、選択肢による分岐があります。</p>
+    <div class="grid">
+      <a class="card" href="demos/novel.html"><span class="tag">サスペンス</span><h3>真鍮の針が止まるとき</h3><p>雨の夜の時計工房。師匠と弟子の前に、一本の鍵が現れる。</p></a>
+      <a class="card" href="demos/novel.html?story=..%2Fprojects%2Ftest02_rooftop%2Fcompiled%2Fmain.json"><span class="tag">学園</span><h3>屋上のフェンス越し、君の嘘</h3><p>放課後の屋上で交わす、ふたりの会話。選択肢で結末が分かれる。</p></a>
+      <a class="card" href="demos/balloons.html"><span class="tag">部品</span><h3>吹き出しの形</h3><p>どの作品でも共通で使う吹き出しの一覧。台詞、叫び、心の声、ナレーションなど。</p></a>
+    </div>
+  </section>
+
+  <section id="features">
+    <h2>できること</h2>
+    <p class="lead">文章を読むのも絵を描くのも AI に任せ、人は「選ぶ」「直す」に集中できるようにしています。</p>
+    <div class="grid">
+      <div class="card"><h3>小説から演出を組み立てる</h3><p>場面ごとにコマ割り、吹き出しの形と位置、画像の出し入れ、揺れなどの効果、選択肢を決めます。座標ではなく「型」で決めるので、画面の大きさが変わっても崩れません。</p></div>
+      <div class="card"><h3>登場人物と場所を抜き出す</h3><p>小説を読ませると、人物・背景・小道具の一覧と、それぞれの見た目の案ができます。服の色の抜けや、似すぎたキャラもチェックします。</p></div>
+      <div class="card"><h3>見た目をそろえた絵を作る</h3><p>人物ごとに基準となる全身の絵を決め、そこから表情やバストアップ、場面専用の絵を作ります。同じ人物が別人に見えにくくなります。</p></div>
+      <div class="card"><h3>選ぶのは要所だけ</h3><p>主役やヒロインなど大事な人物だけ手で選べば、残りはボタン1つで自動で作ります。気に入らない絵だけ、一覧から差し替えられます。</p></div>
+      <div class="card"><h3>AI と画像生成を選べる</h3><p>文章の AI は Claude Code、Gemini、OpenAI 互換（ローカルの LM Studio・Ollama を含む）などから選べます。画像は手元の ComfyUI を使い、自分のワークフローも取り込めます。</p></div>
+      <div class="card"><h3>同じ絵がもう一度作れる</h3><p>どの絵も、使った設定と seed を記録しています。あとから同じ絵を作り直したり、一部だけ変えたりできます。</p></div>
+      <div class="card"><h3>長編・連載にも対応</h3><p>章ごとの進み具合と、作った絵の状況を一覧できます。連載なら1話ずつ足していき、すでにある人物や背景はそのまま使い回します。</p></div>
+      <div class="card"><h3>どこでも再生できる</h3><p>演出は1つのデータにまとまり、再生部品は依存なしの1ファイルです。ノベルゲームとして遊ぶことも、RPG のマップの上にイベントとして重ねることもできます。</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>使い方のあらまし</h2>
+    <p class="lead">最初に1回だけ設定をして、あとは作品ごとに次の順で進めます。詳しくは<a href="guide.html">使い方</a>へ。</p>
+    <ol class="steps">
+      <li><h3>小説を入れる</h3><p>テキストを読み込みます。</p></li>
+      <li><h3>人物と場所を抜き出す</h3><p>人物・背景・小道具の一覧と見た目の案ができます。</p></li>
+      <li><h3>主要人物だけ手で選び、残りは自動で</h3><p>基準の絵を選ぶと、表情・背景・小道具までそろいます。</p></li>
+      <li><h3>章を選んで再生</h3><p>コマ割りと吹き出しが組み上がり、その場で再生して確かめられます。</p></li>
+    </ol>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <p>Komagumi は開発中です。デモの物語・演出データ・コードはこのプロジェクトのオリジナルで、画像は画像生成 AI で作成しています。第三者のイラスト・フォント・音声は含みません。</p>
+  <p>© 2026 Komagumi project. All rights reserved.</p>
+</div></footer>
+</body>
+</html>

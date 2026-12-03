@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Komagumi の使い方</title>
+<meta name="description" content="Komagumi の初回設定と、小説を入れてから再生するまでの手順。">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="./">Komagumi</a>
+  <nav><a href="./#demos">デモ</a><a href="./#features">できること</a><a href="guide.html" aria-current="page">使い方</a></nav>
+</div></header>
+
+<main class="wrap">
+  <div class="hero">
+    <h1>使い方</h1>
+    <p>最初に PC ごとに1回だけ設定をして、そのあとは作品ごとに「小説を入れる」から「再生する」までを進めます。途中で何度か、絵を見て選ぶところがあります。</p>
+    <p class="note">Komagumi は開発中で、まだ配布していません。このページは今の作りに沿った手順です。</p>
+  </div>
+
+  <section>
+    <h2>用意するもの</h2>
+    <p class="lead">Windows の PC を想定しています。</p>
+    <div class="table-scroll"><table>
+      <tr><th>画像生成</th><td>ComfyUI と、使う画像モデル。絵はすべて手元の PC で作ります。GPU のメモリが多いほど速く、大きな絵を作れます。</td></tr>
+      <tr><th>文章の AI</th><td>小説を読んで人物を抜き出したり、演出を組み立てたりする AI。Claude Code、Gemini、OpenAI 互換の API（LM Studio・Ollama などローカルのものも可）から選べます。AI を使わず、チャットの AI に手で貼り付けて進めることもできます。</td></tr>
+      <tr><th>小説</th><td>テキストファイル。短編から長編まで、連載中の作品も扱えます。</td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>はじめての設定（PC ごとに1回）</h2>
+    <p class="lead">初めて起動すると、案内画面が自動で開きます。あとから設定画面の「はじめての設定をやり直す」で開き直せます。</p>
+    <ol class="steps">
+      <li><h3>作品フォルダを選ぶ</h3><p>作品ごとのデータと絵を置く場所です。</p></li>
+      <li><h3>文章の AI を選ぶ</h3><p>カードから選び、必要ならキーとモデル名を入れて「つながるか試す」で確かめます。Claude Code が入っていれば自動で見つけて、おすすめに出します。</p></li>
+      <li><h3>画像の作り方を選ぶ</h3><p>用意済みの作り方（Anima、SDXL、Qwen-Image）か、自分の ComfyUI ワークフローを選びます。モデルは ComfyUI に入っているものから選べます。</p>
+        <ul><li>自分のワークフローは、ComfyUI の「Export (API)」で保存した JSON をそのまま取り込めます。プロンプトや seed をどこに入れるかは自動で見つけ、違っていれば画面で直せます。</li></ul></li>
+      <li><h3>ComfyUI を確認する</h3><p>必要なノード、モデル、テキストエンコーダー、VAE がそろっているかを1つずつ表示します。ComfyUI が止まっていれば、その場で起動できます。</p></li>
+      <li><h3>完了</h3><p>選んだ内容を確認して、作業画面を開きます。</p></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>作品を作る</h2>
+    <p class="lead">作品ごとに、次の順で進めます。各段は作業画面のボタンで1つずつ進められます。</p>
+    <ol class="steps">
+      <li><h3>小説を入れる</h3><p>テキストを読み込みます。長い作品は章や節に分けて扱います。</p></li>
+      <li><h3>人物と場所を抜き出す</h3><p>AI が小説を読み、人物・背景・小道具の一覧と、それぞれの見た目の案を作ります。</p>
+        <ul><li>見た目は髪、目、服（色つき）などのタグで書かれ、フォームで直せます。身長や体格も設定できます。</li><li>服の色が抜けている人物や、見分けにくいほど似ている人物は知らせます。</li></ul></li>
+      <li><h3>主要人物の基準の絵を選ぶ</h3><p>主役・ヒロイン・ライバルなど、大事な人物だけ、全身の絵の候補から1枚を選びます。気に入らなければ「別の候補を作る」で作り直せます。</p></li>
+      <li><h3>残りは自動で作る</h3><p>「残りを自動で作る」を押すと、ほかの人物の基準の絵、表情の絵、背景、小道具までまとめて作ります。途中で止めることもできます。</p></li>
+      <li><h3>気に入らない絵だけ差し替える</h3><p>一覧で絵を見て、だめなものに印をつけて作り直します。作った絵はすぐ作業画面に出ます。</p></li>
+      <li><h3>章を選んで演出を作る</h3><p>章を選ぶと、コマ割り、吹き出し、画像の出し入れ、揺れなどの効果、選択肢を組み立て、その場面専用の絵も作ります。</p></li>
+      <li><h3>再生して確かめる</h3><p>「再生する」でそのまま再生できます。章ごとの進み具合と、絵がそろっているかも一覧できます。</p></li>
+    </ol>
+    <p class="note" style="margin-top:16px">連載中の作品は、新しい話を足すたびに 1・2・6・7 をくり返します。新しく出てきた人物や場所だけを追加し、すでにある人物や背景はそのまま使います。</p>
+  </section>
+
+  <section>
+    <h2>作った演出を使う</h2>
+    <p class="lead">演出は1つのデータ（JSON）にまとまり、ブラウザ用の再生部品で再生します。</p>
+    <div class="grid">
+      <div class="card"><h3>ノベルゲームとして</h3><p>タイトル、オート、早送り、バックログ、セーブ・ロードつきの再生画面で遊べます。<a href="demos/novel.html">デモ</a></p></div>
+      <div class="card"><h3>ほかのゲームの中で</h3><p>RPG やアクションのマップの上に、会話や登場シーンをイベントとして重ねられます。進行はゲーム側から合図を送ってつなぎます。</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>再生画面の操作</h2>
+    <div class="table-scroll"><table>
+      <tr><th>進める</th><td>クリック、<kbd>Space</kbd>、<kbd>Enter</kbd></td></tr>
+      <tr><th>選択肢</th><td>クリック、または <kbd>1</kbd>〜<kbd>6</kbd></td></tr>
+      <tr><th>バックログ</th><td>「バックログ」ボタン、または <kbd>B</kbd></td></tr>
+      <tr><th>そのほか</th><td>オート、早送り、セーブ、ロード、タイトルへ戻るは画面下のボタンから</td></tr>
+    </table></div>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <p><a href="./">トップへ戻る</a></p>
+  <p>© 2026 Komagumi project. All rights reserved.</p>
+</div></footer>
+</body>
+</html>
